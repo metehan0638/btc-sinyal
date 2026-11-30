@@ -14,6 +14,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import re
 import sys
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -21,8 +22,8 @@ from pathlib import Path
 import pandas as pd
 import yaml
 
-from core import mvrv, sentiment
-from core.data import get_candles
+from core import chart_analysis, mvrv, sentiment
+from core.data import TF_MS, get_candles
 from core.notifier import get_chats, load_env, send_telegram
 from core.external import memoize
 from core.sentiment import fetch_fear_greed
@@ -103,26 +104,122 @@ def fear_greed_line(fg_info: dict | None) -> str:
     return f"{emoji} Fear & Greed: {fg_info['value']:.0f} — {fg_info['label']}" + (f" ({hist})" if hist else "")
 
 
+def chart_comment_settings(cfg: dict) -> dict | None:
+    """config.yaml `chart_comment` bölümünü doğrular. Kapalıysa (veya yoksa) None döner."""
+    section = cfg.get("chart_comment") or {}
+    if not section.get("enabled", False):
+        return None
+    unknown = set(section) - {"enabled", "timeframes", "candles", "params", "timeframe_params"}
+    if unknown:
+        raise ValueError(f"chart_comment içinde bilinmeyen ayar: {', '.join(sorted(unknown))}")
+    timeframes = list(dict.fromkeys(section.get("timeframes") or ["4h", "1d"]))
+    for tf in timeframes:
+        if tf not in chart_analysis.TIMEFRAME_LABELS or (tf not in TF_MS and tf != "1M"):
+            raise ValueError(f"chart_comment.timeframes içinde desteklenmeyen periyot: {tf}")
+    params, per_tf = dict(section.get("params") or {}), {k: dict(v or {}) for k, v in (section.get("timeframe_params") or {}).items()}
+    for override in (params, *per_tf.values()):
+        chart_analysis.merge_params(override)  # bilinmeyen eşik anahtarı burada yakalanır
+    return dict(timeframes=timeframes, candles={k: int(v) for k, v in (section.get("candles") or {}).items()}, params=params,
+                timeframe_params=per_tf)
+
+
+DEFAULT_COMMENT_CANDLES = 600  # ek periyot için varsayılan mum sayısı (EMA200 + formasyon penceresi için fazlasıyla yeter)
+
+
+def build_chart_comments(cfg: dict, assets: list[dict], results_by_ticker: dict, fetch, now: datetime | None = None) -> dict:
+    """Her varlık için "Grafik Yorumu" bölümünü üretir: {ticker: [tam metin, kısa metin]}. Kapalıysa {}.
+    Asla istisna fırlatmaz: bir zaman dilimi (veri/hesaplama) hatası yalnızca o paragrafı "üretilemedi" yapar, hepsi başarısızsa bölüm
+    "Grafik yorumu şu an üretilemedi." olur; rapor normal gider. Hata terminale/log'a yazılır."""
+    try:
+        settings = chart_comment_settings(cfg)
+    except Exception as e:  # noqa: BLE001  yapılandırma hatası raporu bozmasın; logda görünür
+        print(f"[grafik yorumu] ayar hatası, bölüm atlandı: {e}")
+        return {}
+    if not settings:
+        return {}
+    now = now or datetime.now(timezone.utc)
+    comments = {}
+    for asset in assets:
+        analyses = []
+        for tf in settings["timeframes"]:
+            try:
+                existing = results_by_ticker.get(asset["ticker"], {}).get(tf)
+                if existing is not None:  # rapor için zaten çekilen geçmiş (1d/1w/1M): yeniden çekilmez
+                    df = existing["df"]
+                else:
+                    candles = settings["candles"].get(tf, DEFAULT_COMMENT_CANDLES)
+                    since = (now - timedelta(milliseconds=TF_MS[tf] * candles)).strftime("%Y-%m-%d")
+                    df = fetch(asset["symbol"], tf, tuple(cfg["exchanges"]), since)
+                analyses.append(chart_analysis.analyze(df, tf, {**settings["params"], **settings["timeframe_params"].get(tf, {})}))
+            except Exception as e:  # noqa: BLE001
+                print(f"[grafik yorumu] {asset['ticker']} {tf} atlandı: {type(e).__name__}: {e}")
+                analyses.append(dict(timeframe=tf, status="invalid", reason="veri alınamadı"))
+        for item in analyses:
+            if item.get("status") != "ok":
+                print(f"[grafik yorumu] {asset['ticker']} {item['timeframe']}: {item.get('reason')}")
+        strong = {**chart_analysis.DEFAULT_PARAMS, **settings["params"]}["sr_strong_score"]
+        comments[asset["ticker"]] = [chart_analysis.build_report(analyses, asset["name"], strong_score=strong),
+                                     chart_analysis.build_report(analyses, asset["name"], compact=True, strong_score=strong)]
+    return comments
+
+
 def report_messages(results_by_ticker, assets: list[dict], first_run: bool = False,
-                    fg_info: dict | None = None) -> list[str]:
+                    fg_info: dict | None = None, comments: dict | None = None) -> list[str]:
     icon = "🆕" if first_run else "📊"
     groups = [assets[i:i + 2] for i in range(0, len(assets), 2)]
-    messages = []
-    for index, group in enumerate(groups, start=1):
-        part = f" ({index}/{len(groups)})" if len(groups) > 1 else ""
-        header = f"{icon} KRİPTO TAKİP PANELİ · {datetime.now(IST):%d.%m.%Y}{part}"
-        sections = ["\n".join(_score_summary(results_by_ticker[asset["ticker"]], asset))
-                    for asset in group]
-        if index == len(groups):  # Fear & Greed raporun en sonunda, yalnızca son mesajda
-            sections += [LEGEND, fear_greed_line(fg_info)]
-        messages.append("\n\n".join([header, *sections]))
-    if any(len(message) > MAX_REPORT_CHARS for message in messages):
-        raise ValueError("Skor raporu Telegram mesaj sınırını aşıyor.")
-    return messages
+
+    def compose(level: int) -> list[str]:
+        """level 0: tam Grafik Yorumu, 1: kısa yorum, 2: yorumsuz (mesaj sınırına sığmazsa sırayla denenir)."""
+        messages = []
+        for index, group in enumerate(groups, start=1):
+            part = f" ({index}/{len(groups)})" if len(groups) > 1 else ""
+            header = f"{icon} KRİPTO TAKİP PANELİ · {datetime.now(IST):%d.%m.%Y}{part}"
+            sections = []
+            for asset in group:
+                section = "\n".join(_score_summary(results_by_ticker[asset["ticker"]], asset))
+                variants = (comments or {}).get(asset["ticker"])
+                variants = [variants] if isinstance(variants, str) else list(variants or [])
+                if variants and level < 2:  # Grafik Yorumu, Dip Skoru çubuklarının hemen altında
+                    section += "\n\n" + variants[min(level, len(variants) - 1)]
+                sections.append(section)
+            if index == len(groups):  # Fear & Greed raporun en sonunda, yalnızca son mesajda
+                sections += [LEGEND, fear_greed_line(fg_info)]
+            messages.append("\n\n".join([header, *sections]))
+        return messages
+
+    for level in range(3):
+        messages = compose(level)
+        if all(len(message) <= MAX_REPORT_CHARS for message in messages):
+            return messages
+        if level < 2 and comments:
+            print("[grafik yorumu] mesaj çok uzun; " + ("kısa sürüm deneniyor." if level == 0 else "yorum atlandı."))
+    raise ValueError("Skor raporu Telegram mesaj sınırını aşıyor.")
+
+
+_CONFLICT_MARKER = re.compile(r"^(<<<<<<<|=======|>>>>>>>)")
 
 
 def load_state(path: Path) -> dict:
-    return json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
+    """Durum dosyasını okur. Dosyada Git birleştirme çakışması işaretleri varsa (<<<<<<<, =======, >>>>>>>) işaret satırlarını silip yeniden
+    dener (aynı anahtar iki kez geçerse sonuncusu geçerli olur). Kurtarılamazsa bozuk dosyayı .bozuk olarak yedekler ve boş durumla devam eder:
+    bozuk bir state.json günlük raporu kalıcı olarak durdurmamalı."""
+    if not path.exists():
+        return {}
+    text = path.read_text(encoding="utf-8")
+    for candidate, note in ((text, None), ("\n".join(l for l in text.splitlines() if not _CONFLICT_MARKER.match(l)),
+                                          "çakışma işaretleri temizlendi")):
+        try:
+            state = json.loads(candidate)
+        except ValueError:
+            continue
+        if isinstance(state, dict):
+            if note:
+                print(f"[durum] {path.name}: {note}.")
+            return state
+    backup = path.with_name(path.name + ".bozuk")
+    backup.write_text(text, encoding="utf-8")
+    print(f"[durum] {path.name} okunamadı (bozuk JSON); {backup.name} olarak yedeklendi, boş durumla devam ediliyor.")
+    return {}
 
 
 def run(cfg, send, dry_run=False, status_only=False, state_path=STATE_FILE, fetch=get_candles, fetch_fg=None,
@@ -153,7 +250,8 @@ def run(cfg, send, dry_run=False, status_only=False, state_path=STATE_FILE, fetc
 
     state = load_state(state_path)
     if status_only:
-        msgs = report_messages(results_by_ticker, assets, fg_info=fg_info)
+        msgs = report_messages(results_by_ticker, assets, fg_info=fg_info,
+                               comments=build_chart_comments(cfg, assets, results_by_ticker, fetch))
         for m in msgs:
             send(m)
         return msgs
@@ -167,7 +265,8 @@ def run(cfg, send, dry_run=False, status_only=False, state_path=STATE_FILE, fetc
     today = f"{datetime.now(IST):%Y-%m-%d}"
     first_run = not state.get("last_report")
     if first_run or (cfg.get("daily_report", True) and state.get("last_report") != today):
-        messages += report_messages(results_by_ticker, assets, first_run=first_run, fg_info=fg_info)
+        messages += report_messages(results_by_ticker, assets, first_run=first_run, fg_info=fg_info,
+                                    comments=build_chart_comments(cfg, assets, results_by_ticker, fetch))
         new_state["last_report"] = today  # günde en fazla bir rapor
     for m in messages:
         send(m)
