@@ -15,7 +15,7 @@ import numpy as np
 import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from core import mvrv
+from core.market import mvrv
 
 URL = "https://community-api.coinmetrics.io/v4/timeseries/asset-metrics"
 

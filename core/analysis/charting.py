@@ -4,7 +4,7 @@ from __future__ import annotations
 import numpy as np
 import pandas as pd
 
-from core.zones import FRESH_BARS, METRIC_KEYS, bands_for
+from core.analysis.zones import FRESH_BARS, METRIC_KEYS, bands_for
 
 
 def indicator_series(raw: pd.DataFrame, key: str, tf: str, params: dict | None = None,

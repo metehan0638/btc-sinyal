@@ -21,7 +21,8 @@ import pandas as pd
 URL = "https://community-api.coinmetrics.io/v4/timeseries/asset-metrics"
 PARAMS = {"assets": "btc", "metrics": "CapMrktCurUSD,CapMVRVCur", "frequency": "1d",
           "start_time": "2010-07-01", "page_size": "10000"}
-CACHE_FILE = Path(__file__).resolve().parent.parent / "cache" / "mvrv.csv"
+from core.paths import CACHE_DIR
+CACHE_FILE = CACHE_DIR / "mvrv.csv"
 UA = "Mozilla/5.0 (compatible; BTCSinyalBot/1.0)"
 MAX_STALE_DAYS = 5   # önbellek yedeği en fazla bu kadar eski olabilir
 MIN_ROWS = 1000      # BTC günlük geçmişi binlerce satırdır; bundan azı eksik/bozuk yanıt demektir

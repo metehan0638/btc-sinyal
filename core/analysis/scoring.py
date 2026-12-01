@@ -14,7 +14,7 @@ from typing import Mapping
 import numpy as np
 import pandas as pd
 
-from core.indicators import (BOTTOM, EXTREME, LABELS, NEUTRAL, OVERHEATED, POINTS, STRONG_BOTTOM, Indicator)
+from core.analysis.indicators import (BOTTOM, EXTREME, LABELS, NEUTRAL, OVERHEATED, POINTS, STRONG_BOTTOM, Indicator)
 
 # Nihai etiket sınırları (alt sınır dahil): >= 60 Güçlü Dip · >= 20 Dip · (-20, 20) Nötr · (-60, -20] Şişmiş · <= -60 Aşırı Şişmiş.
 # Sınırlar çakışmasın diye simetrik uygulanır: +60 Güçlü Dip olduğu gibi -60 da Aşırı Şişmiş'tir; +20 Dip, -20 Şişmiş.

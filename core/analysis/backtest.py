@@ -4,8 +4,8 @@ from __future__ import annotations
 import numpy as np
 import pandas as pd
 
-from core.indicators import Indicator
-from core.scoring import BUY_SIDE_FROM, score_history
+from core.analysis.indicators import Indicator
+from core.analysis.scoring import BUY_SIDE_FROM, score_history
 
 PERIODS_PER_YEAR = {"1d": 365.25, "1w": 52.18, "1M": 12.0}
 OVERALL_KEY = "overall"  # genel skor (Dip Skoru) satırı

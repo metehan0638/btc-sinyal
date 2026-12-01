@@ -10,7 +10,8 @@ from pathlib import Path
 import pandas as pd
 
 FNG_URL = "https://api.alternative.me/fng/?limit=0&format=json"
-CACHE_FILE = Path(__file__).resolve().parent.parent / "cache" / "fear_greed.csv"
+from core.paths import CACHE_DIR
+CACHE_FILE = CACHE_DIR / "fear_greed.csv"
 UA = "Mozilla/5.0 (compatible; BTCSinyalBot/1.0)"
 MAX_STALE_DAYS = 3  # önbellek yedeği en fazla bu kadar eski olabilir
 EMOJI = {"Aşırı korku": "😱", "Korku": "😨", "Nötr": "😐", "Açgözlülük": "😏", "Aşırı açgözlülük": "🤑"}

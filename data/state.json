@@ -1,19 +1,6 @@
 {
   "last_report": "2026-12-01",
   "news_hist": {
-    "2026-11-19": {
-      "_total": 13,
-      "cat:ETF / Kurumsal": 2,
-      "coin:BTC": 4,
-      "cat:Yapay Zek\u00e2": 1,
-      "coin:ETH": 1,
-      "coin:BNB": 1,
-      "cat:Stablecoin / \u00d6deme": 1,
-      "coin:USDT": 1,
-      "cat:Reg\u00fclasyon / Hukuk": 1,
-      "coin:HYPE": 1,
-      "cat:Makro / Ekonomi": 2
-    },
     "2026-11-25": {
       "_total": 22,
       "coin:BTC": 8,
@@ -56,12 +43,6 @@
     "2026-11-22": {
       "_total": 1
     },
-    "2026-11-20": {
-      "_total": 7,
-      "coin:ETH": 1,
-      "coin:BTC": 4,
-      "cat:ETF / Kurumsal": 2
-    },
     "2026-11-28": {
       "_total": 20,
       "cat:Borsa / Platform": 5,
@@ -98,6 +79,32 @@
       "cat:Stablecoin / \u00d6deme": 1,
       "coin:USDT": 1,
       "cat:ETF / Kurumsal": 2
+    },
+    "2026-12-01": {
+      "_total": 39,
+      "cat:ETF / Kurumsal": 6,
+      "coin:BTC": 20,
+      "cat:Memecoin": 1,
+      "coin:SHIB": 1,
+      "coin:XRP": 2,
+      "cat:Stablecoin / \u00d6deme": 2,
+      "coin:USDT": 2,
+      "coin:ZEC": 2,
+      "cat:Reg\u00fclasyon / Hukuk": 1,
+      "coin:SOL": 2,
+      "coin:ETH": 3,
+      "coin:LINK": 1
+    },
+    "2026-11-30": {
+      "_total": 27,
+      "cat:ETF / Kurumsal": 7,
+      "coin:BTC": 19,
+      "cat:Makro / Ekonomi": 1,
+      "cat:Borsa / Platform": 1,
+      "coin:ADA": 1,
+      "cat:Layer-2 / Altyap\u0131": 1,
+      "coin:ETH": 2,
+      "coin:XRP": 1
     }
   }
 }

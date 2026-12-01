@@ -7,11 +7,11 @@ import urllib.parse
 import numpy as np
 import pandas as pd
 
-from core.weekly_rsi import calculate_weekly_rsi, format_report, qualifying_results
-from core import data as market_data
-from core.coinmarketcap import (CoinMarketCapError, fetch_top_100, get_top_100_with_fallback,
+from core.alerts.weekly_rsi import calculate_weekly_rsi, format_report, qualifying_results
+from core.market import data as market_data
+from core.market.coinmarketcap import (CoinMarketCapError, fetch_top_100, get_top_100_with_fallback,
                                 load_last_successful, save_last_successful)
-from core import weekly_rsi as weekly_service_module
+from core.alerts import weekly_rsi as weekly_service_module
 
 
 def _valid_ohlcv(close, index):
@@ -125,21 +125,21 @@ def test_cmc_refresh_uses_new_api_ranking_and_drops_previous_assets(monkeypatch)
     updated = [dict(coin, id=coin["id"] + 1000, rank=coin["rank"], slug="new-" + coin["slug"])
                for coin in original]
     responses = iter((original, updated))
-    monkeypatch.setattr("core.coinmarketcap.fetch_top_100", lambda _: next(responses))
-    monkeypatch.setattr("core.coinmarketcap.save_last_successful", lambda *args, **kwargs: "saved")
+    monkeypatch.setattr("core.market.coinmarketcap.fetch_top_100", lambda _: next(responses))
+    monkeypatch.setattr("core.market.coinmarketcap.save_last_successful", lambda *args, **kwargs: "saved")
     first = get_top_100_with_fallback("key")[0]
     second = get_top_100_with_fallback("key")[0]
     assert first[0]["id"] == 1 and second[0]["id"] == 1001
 
 
 def test_cmc_api_failure_uses_cache_or_fails_safely(monkeypatch):
-    monkeypatch.setattr("core.coinmarketcap.fetch_top_100", lambda _: (_ for _ in ()).throw(CoinMarketCapError("offline")))
+    monkeypatch.setattr("core.market.coinmarketcap.fetch_top_100", lambda _: (_ for _ in ()).throw(CoinMarketCapError("offline")))
     cached_coins = [{"id": i + 1, "name": f"Coin{i}", "symbol": f"C{i}", "slug": f"c{i}",
                     "rank": i + 1, "market_cap": float(100 - i)} for i in range(100)]
-    monkeypatch.setattr("core.coinmarketcap.load_last_successful", lambda: (cached_coins, "2026-11-17T09:00:00+03:00"))
+    monkeypatch.setattr("core.market.coinmarketcap.load_last_successful", lambda: (cached_coins, "2026-11-17T09:00:00+03:00"))
     result = get_top_100_with_fallback(None)
     assert result[0] == cached_coins and result[2] == "cache" and "offline" in result[3]
-    monkeypatch.setattr("core.coinmarketcap.load_last_successful", lambda: None)
+    monkeypatch.setattr("core.market.coinmarketcap.load_last_successful", lambda: None)
     try:
         get_top_100_with_fallback(None)
     except CoinMarketCapError:

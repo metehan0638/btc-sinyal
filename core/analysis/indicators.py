@@ -13,7 +13,9 @@ import sys
 import numpy as np
 import pandas as pd
 
-from core import external, mvrv, sentiment
+from core.market import external
+from core.market import mvrv
+from core.market import sentiment
 
 # Etiketler, ortak sinyal puanları ve rapor simgeleri. Sıra: en dip -> en şişmiş.
 STRONG_BOTTOM, BOTTOM, NEUTRAL, OVERHEATED, EXTREME = "Güçlü Dip", "Dip", "Nötr", "Şişmiş", "Aşırı Şişmiş"

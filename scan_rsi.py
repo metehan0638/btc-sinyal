@@ -17,10 +17,10 @@ from pathlib import Path
 
 import yaml
 
-from core import rsi_scan as scan
-from core.notifier import load_env
+from core.alerts import rsi_scan as scan
+from core.alerts.notifier import load_env
+from core.paths import CONFIG_FILE, ENV_FILE
 
-ROOT = Path(__file__).resolve().parent
 
 
 def main(argv=None, fetch=None, notify=None, now=None, state_path=None, lock_path=None, config_path=None) -> int:
@@ -29,8 +29,8 @@ def main(argv=None, fetch=None, notify=None, now=None, state_path=None, lock_pat
     parser.add_argument("--dry-run", action="store_true", help="mesajı ekrana yaz, gönderme ve durum kaydetme")
     parser.add_argument("--test-telegram", action="store_true", help="Telegram bağlantı testi mesajı gönder")
     args = parser.parse_args(argv)
-    load_env(ROOT / ".env")
-    cfg = yaml.safe_load(open(config_path or ROOT / "config.yaml", encoding="utf-8")) or {}
+    load_env(ENV_FILE)
+    cfg = yaml.safe_load(open(config_path or CONFIG_FILE, encoding="utf-8")) or {}
     settings = scan.scan_settings(cfg)
     state_path, lock_path = state_path or scan.STATE_FILE, lock_path or scan.LOCK_FILE
     if args.test_telegram:

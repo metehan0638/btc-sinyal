@@ -1,5 +1,6 @@
 @echo off
-cd /d %~dp0
+rem Proje klasorunun kokune gec (bu dosya scripts\ icinde)
+cd /d %~dp0..
 if not exist logs mkdir logs
 echo [%date% %time%] kontrol basladi >> logs\check.log
 python check_signals.py >> logs\check.log 2>&1

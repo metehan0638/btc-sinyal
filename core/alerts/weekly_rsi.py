@@ -12,16 +12,17 @@ from pathlib import Path
 import pandas as pd
 import numpy as np
 
-from core.data import get_candles
-from core.coinmarketcap import get_top_100_with_fallback
-from core.indicators import wilder_rsi
-from core.notifier import send_telegram
+from core.market.data import get_candles
+from core.market.coinmarketcap import get_top_100_with_fallback
+from core.analysis.indicators import wilder_rsi
+from core.alerts.notifier import send_telegram
 
 # Türkiye saati UTC+03:00 sabitidir; sabit offset Windows'ta tzdata paketine bağımlılığı önler.
 IST = timezone(timedelta(hours=3), name="Europe/Istanbul")
 DEFAULT_THRESHOLD = 28.0
-STATE_PATH = Path(__file__).resolve().parent.parent / "weekly_rsi_state.json"
-SETTINGS_PATH = STATE_PATH.with_name("weekly_rsi_settings.json")
+from core.paths import DATA_DIR
+STATE_PATH = DATA_DIR / "weekly_rsi_state.json"
+SETTINGS_PATH = DATA_DIR / "weekly_rsi_settings.json"
 _MARKETS_CACHE = {"expires": 0.0, "exchanges": (), "markets": {}}
 
 

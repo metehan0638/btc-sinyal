@@ -24,13 +24,13 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from core.data import get_candles
-from core.indicators import wilder_rsi
-from core.notifier import load_env, send_telegram
+from core.market.data import get_candles
+from core.analysis.indicators import wilder_rsi
+from core.alerts.notifier import load_env, send_telegram
 
-ROOT = Path(__file__).resolve().parent.parent
-STATE_FILE = ROOT / "rsi_scan_state.json"
-LOCK_FILE = ROOT / "rsi_scan.lock"
+from core.paths import DATA_DIR, ENV_FILE
+STATE_FILE = DATA_DIR / "rsi_scan_state.json"
+LOCK_FILE = DATA_DIR / "rsi_scan.lock"
 IST = timezone(timedelta(hours=3))   # Türkiye saati (sabit UTC+3, yaz saati uygulaması yok)
 
 THRESHOLD = 28.0         # DEĞİŞMEZ kural: yalnızca RSI < 28
@@ -250,7 +250,7 @@ def scan_lock(path=LOCK_FILE, stale_seconds: float = LOCK_STALE_SECONDS):
 
 # ---------------------------------------------------------------- Telegram
 
-def default_notifier(env_path=ROOT / ".env"):
+def default_notifier(env_path=ENV_FILE):
     """.env'deki TELEGRAM_BOT_TOKEN ve TELEGRAM_CHAT_ID ile mesaj gönderen fonksiyon döndürür."""
     load_env(env_path)
     token, chat = os.environ.get("TELEGRAM_BOT_TOKEN", "").strip(), os.environ.get("TELEGRAM_CHAT_ID", "").strip()

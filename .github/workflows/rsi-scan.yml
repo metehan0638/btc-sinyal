@@ -45,5 +45,5 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          if [ -f rsi_scan_state.json ]; then git add rsi_scan_state.json; fi
+          if [ -f data/rsi_scan_state.json ]; then git add data/rsi_scan_state.json; fi
           git diff --cached --quiet || (git commit -m "RSI tarama durumu güncellendi" && git pull --rebase && git push)

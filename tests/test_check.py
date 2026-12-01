@@ -130,7 +130,7 @@ assert cs.analyze(falling, "1d", {"indicators": {"rsi": {"period": 7}}})["names"
 try: cs.analyze(falling, "1d", {"indicators": {"macd": {}}}); assert False
 except ValueError as e: assert "Bilinmeyen gösterge" in str(e)
 # 12) beş gösterge uçtan uca (RSI, Bollinger %B, MFI, Fear & Greed, MVRV): eşit oyla ortalanır, config.yaml'daki gerçek ayar kullanılır
-from core.indicators import POINTS, build_indicators
+from core.analysis.indicators import POINTS, build_indicators
 KEYS = ["rsi", "bollinger", "mfi", "fear_greed", "mvrv"]
 assert [i.key for i in build_indicators(real_indicators, {"fear_greed": lambda: None, "mvrv": lambda: None})] == KEYS
 sources = {"fear_greed": lambda: make_fg("2017-12-01", 2200, seed=3), "mvrv": lambda: make_mvrv_frame("2017-01-01", 3200)}
@@ -180,7 +180,7 @@ early = cs.analyze(falling.iloc[:15], "1d", three)
 assert early["labels"]["bollinger"] is None and early["active"] == 2 and early["total"] == 3 and early["score"] == 100
 assert cs._score_lines(early)[0] == "🎯 Dip Skoru: +100 · 🟢🟢 Güçlü Dip (2/3 gösterge)"
 # 13) GRAFİK YORUMU: rapora entegrasyon, hata yalıtımı, uzunluk korumaları, bozuk state.json onarımı
-from core.data import TF_MS, _bar_end_ms
+from core.market.data import TF_MS, _bar_end_ms
 assert TF_MS["4h"] == 4 * 3_600_000 and _bar_end_ms(1_700_000_000_000, "4h") == 1_700_000_000_000 + 4 * 3_600_000, "4 saatlik mum desteği"
 comment_cfg = {**cfg, "chart_comment": real_chart_comment}
 score_lines = lambda text: re.findall(r"🎯 Dip Skoru: [^\n]+", text)

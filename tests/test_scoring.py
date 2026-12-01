@@ -8,9 +8,9 @@ import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from core.indicators import (BOTTOM, EXTREME, NEUTRAL, OVERHEATED, POINTS, STRONG_BOTTOM, Indicator, RSIIndicator,
+from core.analysis.indicators import (BOTTOM, EXTREME, NEUTRAL, OVERHEATED, POINTS, STRONG_BOTTOM, Indicator, RSIIndicator,
                              build_indicators)
-from core.scoring import bucket_table, evaluate, final_label, forward_returns, overall_score, score_history
+from core.analysis.scoring import bucket_table, evaluate, final_label, forward_returns, overall_score, score_history
 from test_core import make_fg, make_mvrv_frame, synthetic
 
 

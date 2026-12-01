@@ -9,8 +9,8 @@ from __future__ import annotations
 import numpy as np
 import pandas as pd
 
-from core.backtest import grades_for_backtest
-from core.zones import OSCILLATOR_KEYS
+from core.analysis.backtest import grades_for_backtest
+from core.analysis.zones import OSCILLATOR_KEYS
 
 THRESHOLDS = (0.3, 1.0)  # summarize ile aynı: ortalama >= 0.3 orta, >= 1.0 güçlü (skorda +-15 / +-50)
 # Skor ortalamaları için ileri bakış ufukları (mum cinsinden): günlük 30/90/180 gün, haftalık 4/13/26 hafta, aylık 1/3/6 ay

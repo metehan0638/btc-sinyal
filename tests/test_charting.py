@@ -6,8 +6,8 @@ import numpy as np
 import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from core.charting import indicator_series
-from core.zones import METRIC_KEYS, compute_metrics, latest_rows
+from core.analysis.charting import indicator_series
+from core.analysis.zones import METRIC_KEYS, compute_metrics, latest_rows
 from test_core import synthetic
 
 df = synthetic(1500, seed=8)

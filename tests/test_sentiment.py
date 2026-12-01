@@ -7,7 +7,7 @@ import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from core import sentiment
+from core.market import sentiment
 
 time.sleep = lambda s: None
 days = pd.date_range("2018-02-01", periods=1000, freq="D", tz="UTC")

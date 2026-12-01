@@ -11,10 +11,10 @@ import pandas as pd
 import yaml
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from core import indicators as ind
-from core import mvrv as mvrv_module
-from core.external import align_daily
-from core.indicators import (BOTTOM, EXTREME, LABELS, NEUTRAL, OVERHEATED, POINTS, STRONG_BOTTOM, BollingerPercentBIndicator,
+from core.analysis import indicators as ind
+from core.market import mvrv as mvrv_module
+from core.market.external import align_daily
+from core.analysis.indicators import (BOTTOM, EXTREME, LABELS, NEUTRAL, OVERHEATED, POINTS, STRONG_BOTTOM, BollingerPercentBIndicator,
                              FearGreedIndicator, Indicator, MFIIndicator, MVRVZScoreIndicator, RSIIndicator, bollinger_percent_b,
                              build_indicators, default_sources, money_flow_index, wilder_rsi)
 
@@ -341,7 +341,7 @@ def test_external_indicators_align_to_asset_bars():
 
 
 def test_external_indicators_never_raise_when_the_source_fails():
-    from core import indicators as ind
+    from core.analysis import indicators as ind
     df = synthetic(30, seed=3).set_axis(pd.date_range("2024-01-01", periods=30, freq="D", tz="UTC"))
     def broken():
         raise RuntimeError("kaynak çöktü")

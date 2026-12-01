@@ -1,5 +1,13 @@
+# gizli bilgiler
 .env
+
+# yeniden üretilebilir dosyalar
 cache/
 logs/
 __pycache__/
+*.pyc
 .venv/
+
+# geçici dosyalar
+data/*.lock
+data/*.tmp

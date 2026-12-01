@@ -6,8 +6,8 @@ import numpy as np
 import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from core.scores import bucket_table, forward_returns, levels, matrix_table, score_history
-from core.zones import compute_metrics, latest_rows, split_rows, summarize
+from core.analysis.scores import bucket_table, forward_returns, levels, matrix_table, score_history
+from core.analysis.zones import compute_metrics, latest_rows, split_rows, summarize
 from test_core import synthetic
 
 

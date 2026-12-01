@@ -22,16 +22,18 @@ from pathlib import Path
 import pandas as pd
 import yaml
 
-from core import chart_analysis, mvrv, sentiment
-from core.data import TF_MS, get_candles
-from core.notifier import get_chats, load_env, send_telegram
-from core.external import memoize
-from core.sentiment import fetch_fear_greed
-from core.indicators import ICONS, MIN_BARS, build_indicators
-from core.scoring import evaluate
+from core.analysis import chart_analysis
+from core.market import mvrv
+from core.market import sentiment
+from core.market.data import TF_MS, get_candles
+from core.alerts.notifier import get_chats, load_env, send_telegram
+from core.market.external import memoize
+from core.market.sentiment import fetch_fear_greed
+from core.analysis.indicators import ICONS, MIN_BARS, build_indicators
+from core.analysis.scoring import evaluate
+from core.paths import CONFIG_FILE, DATA_DIR, ENV_FILE
 
-ROOT = Path(__file__).resolve().parent
-STATE_FILE = ROOT / "state.json"
+STATE_FILE = DATA_DIR / "state.json"
 TF_UP = {"1d": "GÜNLÜK", "1w": "HAFTALIK", "1M": "AYLIK"}
 TF_TR = {"1d": "Günlük", "1w": "Haftalık", "1M": "Aylık"}
 IST = timezone(timedelta(hours=3))  # Türkiye saati
@@ -285,8 +287,8 @@ def main():
     ap.add_argument("--get-chat-id", action="store_true")
     a = ap.parse_args()
 
-    load_env(ROOT / ".env")
-    cfg = yaml.safe_load(open(ROOT / "config.yaml", encoding="utf-8"))
+    load_env(ENV_FILE)
+    cfg = yaml.safe_load(open(CONFIG_FILE, encoding="utf-8"))
     token, chat_id = os.environ.get("TELEGRAM_BOT_TOKEN", ""), os.environ.get("TELEGRAM_CHAT_ID", "")
 
     if a.get_chat_id:

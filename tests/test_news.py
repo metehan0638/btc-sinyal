@@ -5,7 +5,7 @@ from email.utils import format_datetime
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from core import news
+from core.market import news
 
 NOW = datetime(2026, 10, 25, 12, 0, tzinfo=timezone.utc)
 

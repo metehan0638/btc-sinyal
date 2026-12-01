@@ -10,8 +10,8 @@ import urllib.request
 from datetime import datetime, timezone
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent.parent
-CACHE_PATH = ROOT / "weekly_rsi_coin_list.json"
+from core.paths import CACHE_DIR
+CACHE_PATH = CACHE_DIR / "weekly_rsi_coin_list.json"
 ENDPOINT = "https://pro-api.coinmarketcap.com/v3/cryptocurrency/listings/latest"
 
 

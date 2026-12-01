@@ -10,15 +10,16 @@ import streamlit as st
 import yaml
 from plotly.subplots import make_subplots
 
-from core.data import get_candles
-from core import rsi_scan
-from core.backtest import OVERALL_KEY, run_backtests
-from core.indicators import BAR_NAME, ICONS, MIN_BARS, POINTS, build_indicators, clear_sources, default_sources
-from core.scoring import HORIZONS, MILD_FROM, STRONG_FROM, bucket_table, evaluate, score_history
-from core.news import IST, analyze_with_history as analyze_news
-from core.sentiment import EMOJI as FG_EMOJI, summary as fg_summary
+from core.market.data import get_candles
+from core.paths import CONFIG_FILE, DATA_DIR
+from core.alerts import rsi_scan
+from core.analysis.backtest import OVERALL_KEY, run_backtests
+from core.analysis.indicators import BAR_NAME, ICONS, MIN_BARS, POINTS, build_indicators, clear_sources, default_sources
+from core.analysis.scoring import HORIZONS, MILD_FROM, STRONG_FROM, bucket_table, evaluate, score_history
+from core.market.news import IST, analyze_with_history as analyze_news
+from core.market.sentiment import EMOJI as FG_EMOJI, summary as fg_summary
 
-CFG = yaml.safe_load(open(Path(__file__).parent / "config.yaml", encoding="utf-8"))
+CFG = yaml.safe_load(open(CONFIG_FILE, encoding="utf-8"))
 ASSETS = CFG.get("assets") or [{"ticker": CFG.get("symbol", "BTC/USDT").split("/")[0],
                                  "name": "Bitcoin", "symbol": CFG.get("symbol", "BTC/USDT"),
                                  "since": CFG.get("since", "2017-08-17")}]
@@ -64,7 +65,7 @@ def load_candles(symbol, tf, exchanges, since, nonce):
 
 @st.cache_data(ttl=1800, show_spinner="Haberler taranıyor...")
 def load_news(nonce):
-    state_file = Path(__file__).parent / "state.json"
+    state_file = DATA_DIR / "state.json"
     state = json.loads(state_file.read_text(encoding="utf-8")) if state_file.exists() else {}
     hist = state.get("news_hist", {})
     feeds = (CFG.get("news") or {}).get("feeds")

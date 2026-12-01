@@ -10,8 +10,8 @@ import numpy as np
 import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from core import chart_analysis as ca
-from core.chart_analysis import DEFAULT_PARAMS, analyze, build_comment, build_report, format_price, merge_params
+from core.analysis import chart_analysis as ca
+from core.analysis.chart_analysis import DEFAULT_PARAMS, analyze, build_comment, build_report, format_price, merge_params
 
 
 # ------------------------------------------------------------------ sentetik veri üreticileri (belirli tohumla, tekrarlanabilir)

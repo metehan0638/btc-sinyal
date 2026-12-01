@@ -6,8 +6,8 @@ import numpy as np
 import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from core.backtest import OVERALL_KEY, run_backtests, signals_for_backtest, simulate_indicator
-from core.indicators import RSIIndicator, build_indicators
+from core.analysis.backtest import OVERALL_KEY, run_backtests, signals_for_backtest, simulate_indicator
+from core.analysis.indicators import RSIIndicator, build_indicators
 from test_core import make_fg, make_mvrv_frame, synthetic
 
 

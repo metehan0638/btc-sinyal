@@ -6,8 +6,8 @@ import numpy as np
 import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from core import external
-from core.external import align_daily, bar_end, infer_timeframe, memoize
+from core.market import external
+from core.market.external import align_daily, bar_end, infer_timeframe, memoize
 
 
 def utc(*args):

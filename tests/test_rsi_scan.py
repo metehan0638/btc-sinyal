@@ -17,8 +17,8 @@ import yaml
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 import scan_rsi
-from core import rsi_scan as rs
-from core.indicators import wilder_rsi
+from core.alerts import rsi_scan as rs
+from core.analysis.indicators import wilder_rsi
 
 IST = rs.IST
 NOW = datetime(2026, 11, 17, 6, 0, tzinfo=timezone.utc)   # 17.11.2026 Salı 09:00 Türkiye
